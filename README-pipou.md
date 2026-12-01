@@ -60,6 +60,10 @@ commit distribuído; um build com erro ou em fila não é uma entrega concluída
 
 - EAS CLI autenticado como `ikeguimaraes`; `eas project:info` confirmou o projeto
   `2025d843-bc23-4383-844b-6c073086d5af`.
+- Ambiente EAS `preview` conferido sem exibir chaves: login legado em
+  `https://iqgrvptrtphvbmvrqntm.supabase.co`, separado do cliente Pipou em
+  `https://nasvczssqtuasudpvkum.supabase.co`. Ambos os endereços e a URL da API
+  Pipou foram confirmados no bundle Hermes do APK local final.
 - Correções de sessão e navegação enviadas no commit `826129f`. Código Android
   elevado de 2 para 7 no commit `697802e`, acima do código 6 já enviado à Play;
   a versão pública continua 1.1.0 e o perfil usa versionamento local explícito.
@@ -72,6 +76,11 @@ commit distribuído; um build com erro ou em fila não é uma entrega concluída
 - APK verificado com apksigner: assinatura v2 válida, pacote `com.hos.app`, versão
   `1.1.0`, código 7, SDK mínimo 24 e alvo 36. SecureStore confirmado em classes3.dex.
   SHA-256: `08971f19cff6916230cadfb9700f5ea2f9ba075f9f315ae81f4cb26ce79eb450`.
+- Instalação e inicialização do APK local passaram em instância temporária do
+  emulador Android 36 (`Ghost_API_36`, `-read-only -no-snapshot`). `am start -W`
+  retornou `Status: ok`; processo ativo e nenhum erro AndroidRuntime/ReactNativeJS
+  nos logs consultados. Emulador encerrado após o teste, sem salvar a instância.
+  Não foi realizado login, envio de documento ou push real nesse teste.
 - Certificado deste APK/EAS:
   `fd3d84f5575fbf174d155d2383e4430251c78ac9ce10bf47d6e5f697445e619b`.
   É diferente do certificado de upload do AAB anterior registrado em
@@ -81,9 +90,19 @@ commit distribuído; um build com erro ou em fila não é uma entrega concluída
   antes de prometer atualização de uma instalação da loja. Não trocar keystores,
   resetar chaves ou desinstalar o app para contornar essa diferença.
 - O responsável confirmou manter somente APK, sem submissão à Google Play.
-- O build remoto permanece em acompanhamento; não confundir o sucesso local com
-  conclusão remota. Nenhum tablet físico foi conectado, e as validações
-  autenticadas com contas de teste continuam pendentes.
+- Build remoto `fff65a44-291a-42ad-b64d-428b10da166b` concluído como `FINISHED` em
+  01/12/2026 às 16:54 BRT, no commit `697802e1fe159eccaa80e5b007625b3d99897981`.
+  APK remoto baixado em `/private/tmp/pipou-1.1.0-7-eas.apk` (101.162.231 bytes).
+  SHA-256: `ff6c50749b70cadc5cbfd2028013b0579f666b6cce3d967af94301b03100576f`.
+  ZIP íntegro, assinatura v2 válida com o mesmo certificado do APK local; versão
+  1.1.0 (7), pacote `com.hos.app`, SDK mínimo 24 e alvo 36. SecureStore e os dois
+  backends separados também confirmados no bundle final remoto. O download fica
+  disponível na página do build acima.
+- Nenhum tablet físico foi conectado, e as validações autenticadas com contas de
+  teste continuam pendentes: ativação real do código RH, CPF/senha, vínculo da
+  batida no backend, troca de funcionário, documentos, recibos, feedback e entrega/
+  abertura de comunicado por push. O teste de abertura foi no APK local em
+  emulador; as verificações do APK remoto foram de integridade e configuração.
 
 ### Verificações iniciais, antes do login autorizado
 
