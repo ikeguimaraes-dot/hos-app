@@ -27,6 +27,9 @@ export default function PipouScreen({ route }: any) {
     [message, setMessage] = useState(""),
     [tab, setTab] = useState(route?.params?.tab ?? "Ponto");
   useEffect(() => {
+    if (route?.params?.tab) setTab(route.params.tab);
+  }, [route?.params]);
+  useEffect(() => {
     let mounted = true;
     fetch(API + "/funcionario/config")
       .then((r) => r.json())
@@ -56,7 +59,7 @@ export default function PipouScreen({ route }: any) {
   }, []);
   useEffect(
     () => () => {
-      void client?.auth.signOut();
+      void client?.auth.signOut({ scope: "local" });
     },
     [client],
   );
@@ -104,26 +107,43 @@ export default function PipouScreen({ route }: any) {
         });
         if (r.error) throw r.error;
         await refresh();
+        const loginToken = r.data.session?.access_token;
         registerForPushNotifications()
-          .then((t) => t && api("/funcionario", { action: "push", token: t }))
+          .then(async (t) => {
+            const current = await client.auth.getSession();
+            // A permission prompt can finish after logout or an employee switch.
+            if (!t || !loginToken || current.data.session?.access_token !== loginToken) return;
+            const response = await fetch(API + "/funcionario", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + loginToken,
+              },
+              body: JSON.stringify({ action: "push", token: t }),
+            });
+            if (!response.ok) throw Error("Não foi possível registrar notificações.");
+          })
           .catch(() => {});
       }
       setPassword("");
       setTab(tablet ? "Ponto" : (route?.params?.tab ?? "Ponto"));
     } catch (e: any) {
       setMessage(e.message ?? "Não foi possível entrar.");
-      await client.auth.signOut();
       setEmployee(null);
+      setData(null);
+      setPassword("");
+      await client.auth.signOut({ scope: "local" });
     } finally {
       setBusy(false);
     }
   }
   async function leave() {
-    await client?.auth.signOut();
+    // Clear the employee UI before the network request, including on failure.
     setEmployee(null);
     setData(null);
     setPassword("");
     setLogin("");
+    await client?.auth.signOut({ scope: "local" });
   }
   async function punch(tipo: string) {
     if (!client || !employee) return;
@@ -142,8 +162,11 @@ export default function PipouScreen({ route }: any) {
     } catch (e: any) {
       setMessage(e.message ?? "Ponto não registrado.");
     } finally {
-      if (tablet) await leave();
-      setBusy(false);
+      try {
+        if (tablet) await leave();
+      } finally {
+        setBusy(false);
+      }
     }
   }
   async function upload(tipo: string) {

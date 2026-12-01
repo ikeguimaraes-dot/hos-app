@@ -17,5 +17,61 @@ Não distribuir builds com o backend antigo para dados do Pipou.
 
 ## Verificações
 
-`npx tsc --noEmit` e `npx expo export --platform web`.
+`npm ci`, `npx tsc --noEmit`, `node scripts/check-pipou.cjs` e `npx expo export --platform all`.
 Validar em aparelho físico: ativação/revogação de tablet, CPF inválido, troca de funcionário, sessão expirada, registro de push e abertura de mensagem.
+
+## APK interno e instalação no tablet
+
+Projeto existente: `2025d843-bc23-4383-844b-6c073086d5af`, proprietário `ikeguimaraes`.
+Antes do build, confirmar `eas whoami` e `eas project:info`. Não criar ou transferir
+o projeto para contornar falta de acesso. Configurar as variáveis públicas do login
+legado no ambiente preview; o modo Pipou obtém configuração própria de
+`https://pipou-retaguarda.vercel.app/pessoas/api/funcionario/config` e aceita somente
+`https://nasvczssqtuasudpvkum.supabase.co`. Não trocar o login legado pelo cliente Pipou.
+
+```sh
+eas build --platform android --profile preview --non-interactive --freeze-credentials --no-wait
+eas build:view BUILD_ID
+```
+
+Aguardar `FINISHED` e obter o APK em `artifacts.buildUrl`. O build deve apontar ao
+commit distribuído; um build com erro ou em fila não é uma entrega concluída.
+
+1. Abrir o link do APK no navegador do tablet e baixar.
+2. Autorizar a instalação desse arquivo pelo navegador, se o Android solicitar,
+   e instalar. Alternativa por USB autorizado: `adb install -r caminho/do/app.apk`.
+3. Se aparecer incompatibilidade de assinatura com uma instalação existente,
+   conferir a assinatura e o pacote antes de desinstalar: desinstalar apaga dados
+   locais, inclusive a ativação. Não substituir o keystore para contornar isso.
+4. Abrir HOS, tocar em **Pipou · Funcionário e ponto no tablet** e em **Usar como
+   tablet**. Informar o código do RH e entrar com CPF/senha de uma conta de teste.
+5. Conferir no backend que a batida pertence ao próprio cadastro. Repetir com
+   outra conta de teste, verificando que a sessão anterior e seus dados sumiram,
+   enquanto a ativação do aparelho permanece. Testar saída manual e erro no ponto.
+6. Em **Usar como celular**, validar com conta de teste o envio de PDF, checklist,
+   recibo individual, feedback e comunicados. Para push, usar exclusivamente o
+   token de um aparelho/conta de teste: testar toque com app aberto, em segundo
+   plano e fechado, incluindo novo toque após trocar de aba. Nunca usar envio
+   coletivo ou contas de funcionários reais.
+
+## Acompanhamento em 01/12/2026
+
+- Branch sincronizada até `87901cc`, que já está em `origin/main` e em
+  `origin/feat/pipou-tablet-e-mensagens`; alterações locais da main preservadas em
+  outro checkout. Trabalho de distribuição isolado em
+  `/private/tmp/hos-app-pipou-distribution`.
+- `npm ci`, TypeScript e exportação das três plataformas passaram. Testes
+  sintéticos cobrem troca de funcionário, ponto com sucesso/erro, limpeza de
+  credenciais, preservação da ativação, logout local e navegação de comunicados.
+- Configuração pública Pipou retornou o backend dedicado; GET de funcionário sem
+  sessão retornou 401. Isso não valida operações autenticadas nem as regras de
+  vínculo de cadastro no backend.
+- `eas whoami`: `grupomeeteat`. `eas project:info` no projeto correto retornou
+  `Entity Not Authorized`. O início do build foi bloqueado pela revisão automática
+  por falta de acesso. É necessário autenticar uma conta autorizada; nenhum projeto
+  novo foi criado ou transferido. Não há ID de build nem link de APK desta execução.
+- `adb devices -l`: nenhum aparelho conectado. Validações físicas e operações
+  autenticadas de documentos, recibos, feedback e push permanecem pendentes das
+  contas de teste e do aparelho. Não foram enviados convites, e-mails ou pushes.
+- Nenhuma submissão às lojas e nenhuma publicação OTA realizada. A dependência
+  nativa SecureStore exige o binário novo antes da distribuição.
