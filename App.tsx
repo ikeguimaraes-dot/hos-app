@@ -1,6 +1,8 @@
+import PipouScreen from './src/screens/PipouScreen';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import * as Notifications from 'expo-notifications';
+import { NavigationContainer,createNavigationContainerRef } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,6 +34,8 @@ import { COLORS } from './src/lib/types';
 
 const ONBOARDING_KEY = '@hos_onboarding_done';
 
+const pipouNavigation=createNavigationContainerRef<any>();
+let pendingPipouMessage=false;
 const Stack = createStackNavigator();
 const DocumentosStack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -175,6 +179,8 @@ function AppTabs() {
 }
 
 export default function App() {
+  useEffect(()=>{const open=(r:Notifications.NotificationResponse|null)=>{if(r?.notification.request.content.data?.type!=='pipou_message')return;pendingPipouMessage=true;if(pipouNavigation.isReady()){pendingPipouMessage=false;pipouNavigation.navigate('Pipou',{tab:'Mensagens'});}void Notifications.clearLastNotificationResponseAsync();};const sub=Notifications.addNotificationResponseReceivedListener(open);void Notifications.getLastNotificationResponseAsync().then(open).catch(()=>{});return()=>sub.remove();},[]);
+
   const [isReady, setIsReady] = useState(false);
   const [initialRoute, setInitialRoute] = useState<string>('Login');
 
@@ -214,14 +220,14 @@ export default function App() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <NavigationContainer>
+      <NavigationContainer ref={pipouNavigation} onReady={()=>{if(pendingPipouMessage){pendingPipouMessage=false;pipouNavigation.navigate('Pipou',{tab:'Mensagens'});}}}>
         <StatusBar style="dark" />
         <Stack.Navigator
           initialRouteName={initialRoute}
           screenOptions={{ headerShown: false }}
         >
           <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-          <Stack.Screen name="Login" component={LoginScreen} />
+          <Stack.Screen name="Login" component={LoginScreen} /><Stack.Screen name="Pipou" component={PipouScreen} options={{headerShown:true,title:"Pipou"}} />
           <Stack.Screen
             name="PrimeiroAcesso"
             component={PrimeiroAcessoScreen}

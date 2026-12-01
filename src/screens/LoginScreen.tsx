@@ -68,7 +68,7 @@ export default function LoginScreen({ navigation }: any) {
           supabase.rpc('upsert_push_token', {
             p_employee_id: employee.id,
             p_token: token,
-          }).catch(() => {/* silencia */});
+          }).then(() => {}, () => {/* silencia */});
         }
       }).catch(() => {/* silencia — Expo Go ou sem permissão */});
       navigation.reset({ index: 0, routes: [{ name: 'AppTabs' }] });
@@ -203,7 +203,7 @@ export default function LoginScreen({ navigation }: any) {
             <Text style={styles.candidateButtonText}>Sou candidato</Text>
           </TouchableOpacity>
         </View>
-      </ScrollView>
+      <TouchableOpacity style={{padding:18,alignItems:'center'}} onPress={()=>navigation.navigate('Pipou')}><Text style={{fontSize:16,fontWeight:'700',color:COLORS.primary}}>Pipou · Funcionário e ponto no tablet</Text></TouchableOpacity></ScrollView>
     </KeyboardAvoidingView>
   );
 }

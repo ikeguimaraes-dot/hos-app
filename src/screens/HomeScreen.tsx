@@ -397,7 +397,7 @@ export default function HomeScreen({ navigation }: any) {
           <InfoRow label="Status" value={employee?.status ? employee.status.charAt(0).toUpperCase() + employee.status.slice(1) : '—'} last />
         </View>
       </View>
-    </ScrollView>
+    <TouchableOpacity style={{padding:18,margin:16,borderRadius:12,backgroundColor:COLORS.primary}} onPress={()=>navigation.navigate('Pipou')}><Text style={{color:'#fff',fontWeight:'700',textAlign:'center'}}>Pipou · Ponto, mensagens e documentos</Text></TouchableOpacity></ScrollView>
   );
 }
 
