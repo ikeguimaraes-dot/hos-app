@@ -56,6 +56,37 @@ commit distribuído; um build com erro ou em fila não é uma entrega concluída
 
 ## Acompanhamento em 01/12/2026
 
+### Atualização após autenticação
+
+- EAS CLI autenticado como `ikeguimaraes`; `eas project:info` confirmou o projeto
+  `2025d843-bc23-4383-844b-6c073086d5af`.
+- Correções de sessão e navegação enviadas no commit `826129f`. Código Android
+  elevado de 2 para 7 no commit `697802e`, acima do código 6 já enviado à Play;
+  a versão pública continua 1.1.0 e o perfil usa versionamento local explícito.
+- Primeiro build remoto `e2eac038-4cf5-4d58-bfad-c64bf78ae767` cancelado ainda na
+  fila porque usava código 2. Substituído pelo build 1.1.0 (7):
+  https://expo.dev/accounts/ikeguimaraes/projects/hos-kph/builds/fff65a44-291a-42ad-b64d-428b10da166b
+- Build local EAS concluído com o mesmo perfil `preview`, projeto e keystore remoto
+  existente, usando `--freeze-credentials`. APK:
+  `/private/tmp/pipou-1.1.0-7.apk`.
+- APK verificado com apksigner: assinatura v2 válida, pacote `com.hos.app`, versão
+  `1.1.0`, código 7, SDK mínimo 24 e alvo 36. SecureStore confirmado em classes3.dex.
+  SHA-256: `08971f19cff6916230cadfb9700f5ea2f9ba075f9f315ae81f4cb26ce79eb450`.
+- Certificado deste APK/EAS:
+  `fd3d84f5575fbf174d155d2383e4430251c78ac9ce10bf47d6e5f697445e619b`.
+  É diferente do certificado de upload do AAB anterior registrado em
+  `play-store/build-verificacao.json` no checkout principal
+  (`343dbe41b01dd66463cbbd7f2e777dda3946fa9d02213e34636398298cf6c72e`).
+  O certificado de assinatura aplicado pela Play também precisa ser conferido
+  antes de prometer atualização de uma instalação da loja. Não trocar keystores,
+  resetar chaves ou desinstalar o app para contornar essa diferença.
+- O responsável confirmou manter somente APK, sem submissão à Google Play.
+- O build remoto permanece em acompanhamento; não confundir o sucesso local com
+  conclusão remota. Nenhum tablet físico foi conectado, e as validações
+  autenticadas com contas de teste continuam pendentes.
+
+### Verificações iniciais, antes do login autorizado
+
 - Branch sincronizada até `87901cc`, que já está em `origin/main` e em
   `origin/feat/pipou-tablet-e-mensagens`; alterações locais da main preservadas em
   outro checkout. Trabalho de distribuição isolado em
